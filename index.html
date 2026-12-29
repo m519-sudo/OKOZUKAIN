@@ -90,6 +90,9 @@ ruby rt{font-size:.5em;line-height:1;font-weight:400}
 [data-theme=dark] :is(.main,.two .main){background:#3565d6;color:#fff}
 [data-theme=dark] .two{background:#151d34}[data-theme=dark] .two button:not(.main){background:none}[data-theme=dark] .nav button{background:none}
 [data-theme=dark] .hero{color:#fff}[data-theme=dark] .chip{background:#ffffff1a}
+.sum{display:block;width:100%;margin:10px 0;padding:14px;border:0;text-align:left}.sumhead{display:flex;justify-content:space-between;font-size:18px}
+.sum svg{display:block;width:100%;height:70px;margin:8px 0;border-bottom:1px solid var(--line)}.bar{display:block;height:8px;border-radius:4px;background:#8883;overflow:hidden}.bar i{display:block;height:100%;background:#ff9a3c}
+.total{padding:14px;text-align:center}.total b{display:block;font-size:30px}
 </style>
 </head>
 <body>
@@ -173,8 +176,8 @@ async function move(amount,note){
     t.set(doc(lref(child.id)),{at:Date.now(),amount,note,after:bal});
   });
 }
-async function reset(auto){
-  const p=period(family.resetDay),id=child.id;
+async function reset(auto,id=child.id){
+  const p=period(family.resetDay);
   const done=await runTransaction(db,async t=>{
     const u=(await t.get(uref(id))).data();
     if(auto&&u.period>=p)return null;
@@ -192,7 +195,7 @@ function choose(u){
   logSub=onSnapshot(query(lref(u.id),orderBy("at","desc")),s=>{logs=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail);
   reset(true).catch(fail);
 }
-function stop(){clearInterval(wait);subs.forEach(f=>f());logSub?.();subs=[];me=family=child=logSub=null;kids=[];view="home"}
+function stop(){watched.clear();for(const k in kidLogs)delete kidLogs[k];clearInterval(wait);subs.forEach(f=>f());logSub?.();subs=[];me=family=child=logSub=null;kids=[];view="home"}
 
 async function start(user){
   stop();
@@ -211,6 +214,11 @@ async function start(user){
       kids=list.filter(u=>u.role==="child");
       if(child){const c=kids.find(u=>u.id===child.id);if(c)child=c}
       if(!parent)choose(me);
+      else kids.forEach(k=>{
+        if(watched.has(k.id))return;watched.add(k.id);
+        subs.push(onSnapshot(query(lref(k.id),orderBy("at","asc")),s=>{kidLogs[k.id]=s.docs.map(d=>d.data());render()},fail));
+        reset(true,k.id).catch(fail);
+      });
       render();
     },fail));
   },fail));
@@ -248,7 +256,7 @@ function verify(user){
 }
 function profile(user){
   const role=localStorage.getItem("role")||"child";KID=role==="child";
-  page(`<h2>${jp(role)}の名前を教えて</h2><input id="nm" placeholder="名前"><button class="main" id="ok">次へ</button><button id="sw">${role==="child"?"保護者":"子供"}として登録する</button><button id="out">ログアウト</button>`);
+  page(`<h2>${jp(role)}の名前を教えて</h2><input id="nm" placeholder="名前">${role==="parent"?'<input id="inv" placeholder="招待コード(2人目の保護者だけ入力)">':""}<button class="main" id="ok">次へ</button><button id="sw">${role==="child"?"保護者":"子供"}として登録する</button><button id="out">ログアウト</button>`);
   on("sw",()=>{localStorage.setItem("role",role==="child"?"parent":"child");profile(user)});
   on("out",()=>signOut(auth));
   on("ok",async()=>{
@@ -256,7 +264,13 @@ function profile(user){
     if(!name)return alert("名前を入れてください");
     await user.getIdToken(true);
     if(role==="child")return needParent(user,name);
-    await createFamily(db,user,name);await start(user);
+    const code=$("inv")?.value.trim();
+    if(!code){await createFamily(db,user,name);return start(user)}
+    const i=code.includes("/")?null:await getDoc(doc(db,"invites",code));
+    if(!i?.exists()||i.data().expires.toMillis()<Date.now())return alert("招待コードが違うか、期限切れです");
+    await setDoc(uref(user.uid),{name,role:"parent",familyId:i.data().familyId,balance:0,photo:"",presets:defaults,period:period(1),invite:code});
+    await deleteDoc(doc(db,"invites",code)).catch(()=>{});
+    await start(user);
   });
 }
 async function createFamily(d,u,name){
@@ -305,6 +319,17 @@ async function parentDone(user,name){
   on("ok",async()=>{const n=$("pn").value.trim();if(!n)return alert("名前を入れてください");await finish(await createFamily(db2,p,n))});
 }
 
+// 最後のリセットから後の「もらった・使った・残高の動き」をまとめる
+function summary(name,bal,list,attr=""){
+  const e=list.slice(list.map(l=>!!l.reset).lastIndexOf(true)+1);
+  const got=e.reduce((a,l)=>a+Math.max(l.amount,0),0),used=e.reduce((a,l)=>a-Math.min(l.amount,0),0);
+  const rate=got?Math.min(100,Math.round(used/got*100)):0,v=[0,...e.map(l=>l.after),bal],max=Math.max(...v,1);
+  const pts=v.map((y,i)=>(i/(v.length-1)*300).toFixed(1)+","+(66-y/max*62).toFixed(1)).join(" ");
+  const n=x=>x.toLocaleString()+"円",safe=String(name).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";"),tag=attr?"button":"div";
+  return `<${tag} class="card sum" ${attr}><span class="sumhead"><b>${safe}</b><b>${n(bal)}</b></span><svg viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label="残高の動き"><polyline points="${pts}" fill="none" stroke="#2f9e75" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><span class="bar"><i style="width:${rate}%"></i></span><small>使った割合 ${got?rate+"%":"―"}　もらった ${n(got)}　使った ${n(used)}</small></${tag}>`;
+}
+const totalHTML=t=>`<div class="card total"><small>子供みんなの合計</small><b>${t.toLocaleString()}円</b></div>`;
+const kidLogs={},watched=new Set();
 let shown=0,raf,wait,last="";
 const INTRO='<div class="intro"><h3>おこずかIN</h3><span class="float" style="left:24px;top:100px">🧹</span><span class="float" style="right:26px;top:92px;animation-delay:-1s">🍚</span><span class="float" style="left:38px;top:180px;animation-delay:-2s">🧽</span><span class="float" style="right:36px;top:178px;animation-delay:-.5s">🎁</span><div class="coin">¥</div><div class="coin" style="animation-delay:.75s">¥</div><div class="jar"></div><div class="steps"><span>お手伝いをする</span><span>＋を押して記録</span><span>貯まって目標達成！</span></div></div>';
 function burst(){
@@ -332,10 +357,11 @@ function render(){
   let h=`<header><button class="icon" id="me" aria-label="アカウント設定" style="background-image:url('${esc(me.photo)}')">${me.photo?"":"👤"}</button><h1>おこずかIN</h1><span style="width:44px"></span></header>`;
   if(view==="settings")h+=settings(parent);
   else if(!child){
-    h+=`<h2>子供の一覧</h2>`+(kids.map(k=>`<button data-kid="${k.id}">${esc(k.name)} ${yen(k.balance)}</button>`).join("")||"<p>子供の端末で、下の家族コードを入れて登録してください。</p>")+`<p><small>家族コード: ${me.familyId}</small></p>`;
+    h+=totalHTML(kids.reduce((a,k)=>a+k.balance,0))+`<h2>子供の一覧</h2>`+(kids.map(k=>summary(k.name,k.balance,kidLogs[k.id]||[],`data-kid="${k.id}"`)).join("")||"<p>子供の端末で、下の家族コードを入れて登録してください。</p>")+`<p><small>家族コード: ${me.familyId}</small></p>`;
   }else{
     const goal=child.goal||5000,pct=Math.min(child.balance/goal*100,100),over=Math.max(0,Math.min(child.balance/goal*100-100,100)),third=Math.max(0,Math.min(child.balance/goal*100-200,100));
     h+=(parent?`<button id="back">子供の一覧へ戻る</button>`:"")+`<section class="hero"><div class="ring" id="ring" style="--p:${pct};--q:${over};--r:${third}"><div><div id="money">${yen(child.balance)}</div><small>目標 ${yen(goal)}</small><small>${child.balance>=goal?"目標達成！":"あと "+yen(goal-child.balance)}</small></div></div><button id="goal" class="chip">目標を変える</button></section>`;
+    if(parent&&view==="home")h+=summary(child.name,child.balance,[...logs].reverse());
     h+=`<div class="two"><button class="${view==="home"?"main":""}" id="tIn">入金</button><button class="${view==="out"?"main":""}" id="tOut">出金</button></div>`;
     if(view==="home")h+=`<h2>お手伝いをえらぶ</h2><div class="tiles">`+child.presets.map((p,i)=>`<button class="tile" data-pre="${i}"><i>${esc(p.e||"⭐")}</i>${esc(p.n)}<b>${yen(p.a)}</b><em>＋</em></button>`).join("")+`</div>`+(parent?`<button id="add">お手伝いを追加</button><button id="editp">お手伝いを編集・削除</button><button id="free">金額を入力して入金</button>`:"");
     if(view==="out")h+=`<h2>出金</h2><button class="main" id="spend">使ったお金を記録する</button>`;
@@ -361,7 +387,7 @@ function settings(parent){
   (child&&parent?`<h2>${esc(child.name)}の入金項目</h2>`+child.presets.map((p,i)=>`<div class="row"><span>${esc(p.n)} ${yen(p.a)}</span><button data-edit="${i}">編集</button><button data-rm="${i}">削除</button></div>`).join("")+`<button id="add">お手伝いを追加</button>`:"")+
   (parent&&!child?`<h2>お手伝いの追加・編集</h2>`+(kids.map(k=>`<button data-pk="${k.id}">${esc(k.name)}の項目を編集</button>`).join("")||"<p>子供を登録すると編集できます。</p>"):"")+
   (parent?`<h2>リセット設定</h2><label>毎月のリセット日(1〜28)<input id="day" type="number" min="1" max="28" value="${family.resetDay}"></label><button id="saveDay">リセット日を保存</button><button id="pin">リセット用パスワードを設定</button><button id="only">保護者だけリセット: ${family.parentOnly?"オン":"オフ"}</button>`:"")+
-  (child&&(parent||!family.parentOnly)?`<button id="reset">${esc(child.name)}の残高を手動リセット</button>`:"")+designHTML()+`<button id="out">ログアウト</button>`;
+  (child&&(parent||!family.parentOnly)?`<button id="reset">${esc(child.name)}の残高を手動リセット</button>`:"")+(parent?`<h2>保護者の追加</h2><button id="mkinv">招待コードを作る</button>`:"")+designHTML()+`<button id="out">ログアウト</button>`;
 }
 
 function ask(label,value=""){return prompt(label,value)?.trim()}
@@ -418,6 +444,11 @@ function bind(){
     const p=ask("リセット用パスワード");if(!p)return;
     if(await hash(p)!==family.pin)return alert("パスワードが違います");
     await reset(false);
+  });
+  on("mkinv",async()=>{
+    const code=crypto.randomUUID().replaceAll("-","").slice(0,12);
+    await setDoc(doc(db,"invites",code),{familyId:me.familyId,expires:new Date(Date.now()+864e5)});
+    prompt("保護者の招待コードです(24時間・1回だけ)。コピーして渡してください",code);
   });
   on("out",()=>signOut(auth));
 }
