@@ -30,7 +30,7 @@ jobs:
             mkdir assets
             cp ../icon.png assets/logo.png
             npm install -D @capacitor/assets
-            npx capacitor-assets generate --android
+            npx capacitor-assets generate --android --iconBackgroundColor '#1c2a63' --iconBackgroundColorDark '#1c2a63'
           fi
           npx cap sync android
       - name: Build
