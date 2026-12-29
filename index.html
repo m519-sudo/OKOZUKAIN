@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>おこずかIN</title>
+<style>
+:root{color-scheme:light;--ink:#16263f;--sub:#6b778c;--bg:#f3f4f8;--blue:#2f6bde;--gold:#ffc53d;--line:#e8eaf0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
+main{max-width:460px;margin:auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+h1{flex:1;margin:0;font-size:21px;font-weight:900;text-align:center}
+h2{font-size:15px;margin:24px 4px 10px}
+input,select,button{font:inherit;color:inherit;width:100%;margin:5px 0;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+button{cursor:pointer;font-weight:700;transition:transform .12s}
+button:active{transform:scale(.95)}
+.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.icon{width:42px;height:42px;flex:none;border-radius:50%;background:#fff center/cover;border:2px solid #fff;box-shadow:0 2px 8px #16263f26;display:grid;place-items:center;font-size:10px;color:var(--sub);cursor:pointer}
+.icon input{display:none}
+.hero{background:var(--ink);color:#fff;border-radius:28px;padding:22px 16px 14px;text-align:center;box-shadow:0 12px 24px #16263f33}
+.ring{width:min(68vw,250px);aspect-ratio:1;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#b184f5 calc(var(--t)*1%),#ff9a3c 0 calc(var(--r)*1%),#3ed598 0 calc(var(--q)*1%),#4d9bff 0 calc(var(--p)*1%),#ffffff1f 0)}
+.ring>div{width:84%;aspect-ratio:1;border-radius:50%;background:var(--ink);display:grid;place-content:center;text-align:center}
+#money{white-space:nowrap;font-size:40px;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums}
+.ring small{color:#b9c4d8;font-size:12px}
+.chip{width:auto;padding:6px 16px;font-size:12px;background:#ffffff1a;border:0;color:#fff}
+.two{display:flex;gap:4px;margin:18px 0 4px;padding:4px;background:#e4e7ee;border-radius:16px}
+.two button{margin:0;border:0;background:none;color:var(--sub);padding:10px}
+.two .main{background:#fff;color:var(--ink);box-shadow:0 2px 6px #16263f1f}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{position:relative;margin:0;text-align:left;padding:14px;border:0;border-radius:20px;box-shadow:0 2px 8px #16263f12;line-height:1.4}
+.tile i{display:block;font-style:normal;font-size:34px;line-height:1.3}
+.tile b{display:block;font-size:17px;color:var(--blue)}
+.tile em{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:var(--gold);font-style:normal;font-size:22px;line-height:30px;text-align:center}
+.card{background:#fff;border-radius:20px;padding:2px 16px;box-shadow:0 2px 8px #16263f12}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row span{flex:1}
+.row button,.row input{width:auto;margin:0;padding:6px 12px}
+.row input{width:96px}
+small{color:var(--sub)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:4px 8px env(safe-area-inset-bottom)}
+.nav button{border:0;margin:0;background:none;font-size:11px;color:var(--sub);padding:6px}
+.nav button::before{content:attr(data-i);display:block;font-size:22px}
+.nav .on{color:var(--blue)}
+
+body{background:radial-gradient(120% 50% at 50% 0,#dfe7ff,#f6f7fb 70%) fixed #f6f7fb}
+.intro{position:relative;height:290px;margin-bottom:14px;border-radius:30px;overflow:hidden;background:linear-gradient(160deg,#2b3f8f,#16263f);color:#fff;text-align:center}
+.intro h3{margin:18px 0 0;font-size:30px;letter-spacing:.04em;animation:up .7s both}
+.jar{position:absolute;left:50%;top:92px;width:120px;height:130px;margin-left:-60px;border:5px solid #fff;border-radius:22px 22px 44px 44px;overflow:hidden}
+.jar::after{content:"";position:absolute;inset:auto -5px 0;height:100%;background:linear-gradient(#ffd45c,#ff9f3c);transform-origin:bottom;animation:fill 6s ease-in-out infinite}
+.coin{position:absolute;width:28px;height:28px;border-radius:50%;background:#ffc53d;border:3px solid #ffe29a;color:#8a5b00;font:900 13px/22px sans-serif;text-align:center;pointer-events:none;z-index:9}
+.intro .coin{left:50%;margin-left:-14px;top:52px;animation:drop 1.5s cubic-bezier(.5,0,1,.6) infinite}
+.float{position:absolute;font-size:36px;animation:bob 3s ease-in-out infinite}
+.steps{position:absolute;left:0;right:0;bottom:14px;height:26px;font-weight:700}
+.steps span{position:absolute;left:0;right:0;opacity:0;animation:step 6s infinite}
+.steps span:nth-child(2){animation-delay:2s}.steps span:nth-child(3){animation-delay:4s}
+@keyframes drop{0%{transform:translateY(-20px) rotateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(130px) rotateY(540deg);opacity:0}}
+@keyframes fill{0%{transform:scaleY(.08)}85%{transform:scaleY(.8)}100%{transform:scaleY(.08)}}
+@keyframes bob{50%{transform:translateY(-12px) rotate(8deg)}}
+@keyframes step{0%{opacity:0;transform:translateY(12px)}6%,28%{opacity:1;transform:none}34%,100%{opacity:0;transform:translateY(-12px)}}
+@keyframes up{from{opacity:0;transform:translateY(22px) scale(.96)}}
+@keyframes pop{50%{transform:scale(1.3) rotate(-8deg)}}
+.enter>*,.enter .tile,.enter .row{animation:up .5s cubic-bezier(.2,.9,.3,1.3) backwards}
+.enter>:nth-child(3),.enter .tile:nth-child(2){animation-delay:.07s}
+.enter>:nth-child(4),.enter .tile:nth-child(3){animation-delay:.14s}
+.enter>:nth-child(5),.enter .tile:nth-child(4){animation-delay:.21s}
+.enter>:nth-child(n+6),.enter .tile:nth-child(n+5){animation-delay:.28s}
+.tile i{width:56px;height:56px;margin-bottom:6px;border-radius:18px;background:#fff1cc;font-size:30px;line-height:56px;text-align:center}
+.tile:nth-child(3n+2) i{background:#dcecff}.tile:nth-child(3n) i{background:#dcf7e8}
+.tile:active i,.nav .on::before{animation:pop .5s}
+.tile em{animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #ffc53d33}}
+.hero{background:linear-gradient(160deg,#2b3f8f,#16263f)}
+.ring{filter:drop-shadow(0 0 12px #4d9bff66)}.ring>div{background:#1e3064}
+.nav{left:12px;right:12px;bottom:10px;max-width:436px;margin:auto;border:0;border-radius:24px;box-shadow:0 8px 24px #16263f29}
+.bigava{display:flex;align-items:end;justify-content:center;width:110px;height:110px;margin:8px auto;border-radius:50%;background:#cdd8f5 center/cover;border:4px solid #fff;box-shadow:0 8px 20px #16263f33;overflow:hidden;cursor:pointer}
+.bigava span{width:100%;background:#16263fbb;color:#fff;font-size:11px;text-align:center;padding:3px}
+.name{text-align:center;font-size:20px;font-weight:900;margin:4px}
+.role{padding:20px;font-size:19px;border-radius:22px;animation:up .6s .15s backwards}
+.toast{position:fixed;left:20px;right:20px;bottom:100px;padding:12px;border-radius:14px;background:#16263f;color:#fff;text-align:center;animation:up .3s}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important}.steps span:first-child{opacity:1}}
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.deco{position:absolute;font-size:64px;opacity:.75;line-height:1}.d0{left:2%;bottom:100px}.d1{right:3%;bottom:130px}.d2{left:1%;top:42%}.d3{right:1%;top:12%}
+.fall{position:absolute;top:-30px;font-size:18px;opacity:.8;animation:fall linear infinite}@keyframes fall{to{transform:translate(30px,110vh) rotate(360deg)}}
+ruby rt{font-size:.5em;line-height:1;font-weight:400}
+:root[data-theme=dark]{color-scheme:dark;--ink:#eef2ff;--sub:#a5b0c8;--line:#333d57;--blue:#5b8dff}
+[data-theme=dark] body{background:#10162a}
+[data-theme=dark] :is(input,select,button,.card,.tile,.nav){background-color:#1c2540}
+[data-theme=dark] :is(.main,.two .main){background:#3565d6;color:#fff}
+[data-theme=dark] .two{background:#151d34}[data-theme=dark] .two button:not(.main){background:none}[data-theme=dark] .nav button{background:none}
+[data-theme=dark] .hero{color:#fff}[data-theme=dark] .chip{background:#ffffff1a}
+</style>
+</head>
+<body>
+<main id="app">読み込み中…</main>
+<script>
+window.KID=true;
+const DICT=Object.fromEntries(`手伝:てつだ 子供:こども 保護者:ほごしゃ 方:かた 新規登録:しんきとうろく 登録済:とうろくず 登録:とうろく 確認:かくにん 入金項目:にゅうきんこうもく 入金:にゅうきん 出金:しゅっきん 金額:きんがく お金:おかね 円:えん 目標達成:もくひょうたっせい 目標:もくひょう 達成:たっせい 最近:さいきん 記録:きろく 履歴:りれき 設定:せってい 追加:ついか 編集:へんしゅう 削除:さくじょ 項目:こうもく 掃除:そうじ 台拭:だいふ ご飯:ごはん 風呂:ふろ 出し:だし 洗濯物:せんたくもの 食器洗:しょっきあら 肩:かた 使:つか 残高:ざんだか 足:た 一覧:いちらん 戻:もど 渡:わた 名前:なまえ 教:おし 次:つぎ 家族:かぞく 違:ちが 写真:しゃしん 変更:へんこう 変:か 押:お 届:とど 自動:じどう 手動:しゅどう 前:まえ 今:いま 新:あたら 文字以上:もじいじょう 以上:いじょう 内容:ないよう 何:なに 入力:にゅうりょく 入:い 表示:ひょうじ 画面:がめん 送:おく 始:はじ 先:さき 押:お 貯:た 絵文字:えもじ 季節:きせつ 正月:しょうがつ 春:はる 新学期:しんがっき 梅雨:つゆ 夏休:なつやす 秋:あき 冬:ふゆ 雪:ゆき 通信:つうしん 電波:でんぱ 回数:かいすう 多:おお 少:すこ 待:ま 権限:けんげん 正:ただ 形:かたち 年:ねん 月:がつ 毎月:まいつき 日:にち 本当:ほんとう 読:よ 込:こ 中:ちゅう 一度:いちど 進:すす 用:よう 端末:たんまつ 下:した 保存:ほぞん 整数:せいすう 試:ため 版:ばん 最初:さいしょ`.split(" ").map(x=>x.split(":")));
+const RE=new RegExp(Object.keys(DICT).sort((a,b)=>b.length-a.length).join("|"),"g");
+const kana=s=>String(s).replace(RE,k=>DICT[k]);
+function rubyfy(root){
+  if(!window.KID)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
+  while(w.nextNode())list.push(w.currentNode);
+  list.forEach(t=>{
+    const p=t.parentElement;if(p.closest("ruby,style,script"))return;
+    if(p.tagName==="OPTION")return t.data=kana(t.data);
+    if(!t.data.match(RE))return;
+    const span=document.createElement("span");span.className="rb";let i=0;
+    t.data.replace(RE,(k,at)=>{span.append(t.data.slice(i,at));const r=document.createElement("ruby"),rt=document.createElement("rt");rt.textContent=DICT[k];r.append(k,rt);span.append(r);i=at+k.length});
+    span.append(t.data.slice(i));t.replaceWith(span);
+  });
+  root.querySelectorAll("input[placeholder]").forEach(e=>e.placeholder=kana(e.placeholder));
+}
+for(const n of["alert","confirm","prompt"]){const f=window[n].bind(window);window[n]=(s,...a)=>f(window.KID?kana(s):s,...a)}
+
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+const THEMES={auto:"オート",light:"ライト",dark:"ダーク"},SEASONS={auto:"自動(日付に合わせる)",none:"なし",newyear:"お正月",spring:"春・新学期",rain:"梅雨",summer:"夏休み",autumn:"秋",xmas:"クリスマス",winter:"冬・雪"};
+let theme=store("theme")||"auto",season=store("season")||"auto";
+const dark=matchMedia("(prefers-color-scheme:dark)");
+const DARUMA='<svg viewBox="0 0 60 64" width="1em" height="1em"><path d="M30 2C8 2 2 24 3 38c1 17 12 24 27 24s26-7 27-24C58 24 52 2 30 2z" fill="#d7262b"/><ellipse cx="30" cy="25" rx="19" ry="15" fill="#ffe8cf"/><circle cx="22" cy="24" r="5" fill="#fff" stroke="#222"/><circle cx="22" cy="24" r="3" fill="#222"/><circle cx="38" cy="24" r="5" fill="#fff" stroke="#222"/><path d="M14 17q8-6 14 1M46 17q-8-6-14 1M24 34q6-4 12 0" fill="none" stroke="#222" stroke-width="2.5"/><text x="30" y="55" font-size="14" text-anchor="middle" fill="#ffd34d">福</text></svg>';
+const POCHI='<svg viewBox="0 0 44 64" width="1em" height="1em"><rect x="2" y="2" width="40" height="60" rx="4" fill="#fff" stroke="#d7262b" stroke-width="3"/><path d="M2 18l20 9 20-9" fill="none" stroke="#d7262b" stroke-width="3"/><text x="22" y="48" font-size="11" text-anchor="middle" fill="#d7262b">お年玉</text></svg>';
+const LOOK={newyear:["#ff6b6b66",[DARUMA,POCHI,"🎍","🌅"]],spring:["#ffb7d077",["🌸","🌸","🎒","🌷"],"🌸"],rain:["#8fa8ff55",["☔","🐸","🐌","☁️"],"💧"],summer:["#35c5f077",["🌊","🏖️","🍉","🐚"],"🫧"],autumn:["#ff9a3c66",["🍁","🌰","🍠","🎑"],"🍂"],xmas:["#2fa86b66",["🎄","🎅","🎁","🔔"],"❄"],winter:["#9fd4ff77",["⛄","🧤","⛄","🍊"],"❄"]};
+function today(){const d=new Date(),m=d.getMonth()+1,n=d.getDate();
+  if(m===12)return n>25?"newyear":"xmas";if(m===1&&n<=7)return"newyear";
+  return m<=2?"winter":m<=5?"spring":m===6?"rain":m<=8?"summer":"autumn"}
+function design(){
+  document.documentElement.dataset.theme=theme==="auto"?(dark.matches?"dark":"light"):theme;
+  let bg=document.getElementById("bg");if(!bg){bg=document.createElement("div");bg.id="bg";document.body.prepend(bg)}
+  const L=LOOK[season==="auto"?today():season];
+  if(!L){bg.innerHTML="";bg.style.background="";return}
+  bg.style.background=`linear-gradient(${L[0]},transparent 55%,${L[0]})`;
+  bg.innerHTML=L[1].map((x,i)=>`<span class="deco d${i}">${x}</span>`).join("")+(L[2]?Array.from({length:12},(_,i)=>`<span class="fall" style="left:${i*8.5}%;animation-delay:-${i*1.7%9}s;animation-duration:${8+i%4}s">${L[2]}</span>`).join(""):"");
+}
+dark.addEventListener("change",design);design();
+const designHTML=()=>`<h2>デザイン</h2><label>季節のデザイン<select id="season">${Object.entries(SEASONS).map(([k,v])=>`<option value="${k}" ${k===season?"selected":""}>${v}</option>`).join("")}</select></label><div class="two">${Object.entries(THEMES).map(([k,v])=>`<button data-theme-set="${k}" class="${k===theme?"main":""}">${v}</button>`).join("")}</div>`;
+function bindDesign(redraw){
+  const s=document.getElementById("season");if(s)s.onchange=()=>{season=s.value;store("season",season);design();s.blur();redraw()};
+  document.querySelectorAll("[data-theme-set]").forEach(b=>b.onclick=()=>{theme=b.dataset.themeSet;store("theme",theme);design();redraw()});
+}
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword as signUp,signInWithEmailAndPassword as signIn,signOut,updatePassword,sendEmailVerification,initializeAuth,inMemoryPersistence,reauthenticateWithCredential,EmailAuthProvider}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,query,where,orderBy,onSnapshot,runTransaction}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const fb=initializeApp({apiKey:"AIzaSyAmsnxyfWGMATKFYk9O2SFCdlbZ78F9KZw",authDomain:"okozukain-0519.firebaseapp.com",projectId:"okozukain-0519",storageBucket:"okozukain-0519.firebasestorage.app",messagingSenderId:"782339389895",appId:"1:782339389895:web:2d8ea9ed027d6c9000c1e2"});
+const auth=getAuth(fb),db=getFirestore(fb);
+// 子供のログインを保ったまま、同じスマホで保護者を登録・ログインするための2つ目の接続
+const fb2=initializeApp(fb.options,"parent"),auth2=initializeAuth(fb2,{persistence:inMemoryPersistence}),db2=getFirestore(fb2);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const yen=n=>Number(n).toLocaleString()+"円";
+let me,family,child,kids=[],logs=[],view="home",month="",subs=[],logSub,signing=false;
+
+const defaults=[{n:"掃除",a:200,e:"🧹"},{n:"台拭き",a:50,e:"🧽"},{n:"ご飯のお手伝い",a:500,e:"🍚"},{n:"お風呂掃除",a:150,e:"🛁"},{n:"ゴミ出し",a:100,e:"🗑️"},{n:"洗濯物たたみ",a:100,e:"👕"},{n:"食器洗い",a:150,e:"🍽️"},{n:"おつかい",a:300,e:"🛒"},{n:"肩たたき",a:100,e:"💪"}];
+const ERR={"auth/invalid-credential":"メールアドレスかパスワードが違います","auth/email-already-in-use":"このメールアドレスは登録済みです。ログインしてください","auth/invalid-email":"メールアドレスの形が正しくありません","auth/weak-password":"パスワードは6文字以上にしてください","auth/missing-password":"パスワードを入れてください","auth/too-many-requests":"回数が多すぎます。少し待ってください","auth/network-request-failed":"通信できません。電波を確認してください","permission-denied":"権限がありません(Firestoreのルールを確認してください)"};
+const fail=e=>alert("うまくいきませんでした: "+(ERR[e.code]||e.code||e.message));
+const run=f=>async()=>{try{await f()}catch(e){fail(e)}};
+function on(id,f){const el=$(id);if(el)el.onclick=run(f)}
+async function hash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function period(day){const d=new Date();if(d.getDate()<day)d.setMonth(d.getMonth()-1,1);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`}
+const uref=id=>doc(db,"users",id);
+const lref=id=>collection(db,"users",id,"logs");
+
+// 残高と履歴は必ず一緒に書き換える
+async function move(amount,note){
+  await runTransaction(db,async t=>{
+    const s=await t.get(uref(child.id)),bal=s.data().balance+amount;
+    if(bal<0)throw new Error("残高が足りません");
+    t.update(uref(child.id),{balance:bal});
+    t.set(doc(lref(child.id)),{at:Date.now(),amount,note,after:bal});
+  });
+}
+async function reset(auto){
+  const p=period(family.resetDay),id=child.id;
+  const done=await runTransaction(db,async t=>{
+    const u=(await t.get(uref(id))).data();
+    if(auto&&u.period>=p)return null;
+    t.update(uref(id),{balance:0,period:p});
+    t.set(doc(lref(id)),{at:Date.now(),amount:-u.balance,note:(auto?"自動":"手動")+"リセット(前の残高 "+yen(u.balance)+")",after:0,reset:true});
+    return u.balance;
+  });
+  if(done!==null)alert("残高をリセットしました(前の残高 "+yen(done)+")");
+}
+
+function choose(u){
+  const changed=child?.id!==u.id;child=u;
+  if(!changed)return;
+  logSub?.();logs=[];month="";shown=0;
+  logSub=onSnapshot(query(lref(u.id),orderBy("at","desc")),s=>{logs=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail);
+  reset(true).catch(fail);
+}
+function stop(){clearInterval(wait);subs.forEach(f=>f());logSub?.();subs=[];me=family=child=logSub=null;kids=[];view="home"}
+
+async function start(user){
+  stop();
+  if(!user)return login();
+  const s=await getDoc(uref(user.uid));
+  if(!s.exists())return user.emailVerified?profile(user):verify(user);
+  me={id:user.uid,...s.data()};
+  subs.push(onSnapshot(doc(db,"families",me.familyId),f=>{
+    family=f.data();
+    if(subs.length>1)return render();
+    const parent=me.role==="parent";
+    const q=parent?query(collection(db,"users"),where("familyId","==",me.familyId)):uref(me.id);
+    subs.push(onSnapshot(q,r=>{
+      const list=(parent?r.docs:[r]).map(d=>({id:d.id,...d.data()}));
+      me=list.find(u=>u.id===me.id);
+      kids=list.filter(u=>u.role==="child");
+      if(child){const c=kids.find(u=>u.id===child.id);if(c)child=c}
+      if(!parent)choose(me);
+      render();
+    },fail));
+  },fail));
+}
+
+const page=h=>{$("app").className="enter";$("app").innerHTML=(h.startsWith('<div class="intro"')?"":"<h1>おこずかIN</h1>")+h;rubyfy($("app"))};
+const jp=r=>r==="parent"?"保護者":"子供";
+const inputs='<input id="em" type="email" placeholder="メールアドレス"><input id="pw" type="password" placeholder="パスワード(6文字以上)">';
+function login(){
+  KID=true;
+  page(INTRO+`<h2>あなたはどちらですか？</h2><button class="role" id="p">👨‍👩‍👧 保護者</button><button class="role" id="c">🧒 子供</button>`);
+  on("p",()=>mode("parent"));on("c",()=>mode("child"));
+}
+function mode(role){
+  KID=role==="child";
+  page(`<h2>${jp(role)}の方：どちらにしますか？</h2><button class="main" id="new">新規登録</button><button id="in">ログイン</button><button id="b">戻る</button>`);
+  on("new",()=>form(role,true));on("in",()=>form(role,false));on("b",login);
+}
+function form(role,isNew){
+  KID=role==="child";
+  localStorage.setItem("role",role);
+  page(`<h2>${jp(role)}の${isNew?"新規登録":"ログイン"}</h2>${inputs}<button class="main" id="go">${isNew?"確認メールを送る":"ログイン"}</button><button id="b">戻る</button>`);
+  on("b",()=>mode(role));
+  on("go",async()=>{
+    if(!isNew)return signIn(auth,$("em").value,$("pw").value);
+    const c=await signUp(auth,$("em").value,$("pw").value);await sendEmailVerification(c.user);
+  });
+}
+function verify(user){
+  KID=localStorage.getItem("role")==="child";
+  page(`<h2>メールを確認してください</h2><p>${esc(user.email)} に届いたリンクを押すと、自動で次に進みます。</p><button id="re">もう一度送る</button><button id="out">ログアウト</button>`);
+  on("re",async()=>{await sendEmailVerification(user);alert("送りました")});
+  on("out",()=>signOut(auth));
+  wait=setInterval(async()=>{await user.reload();if(user.emailVerified){clearInterval(wait);await user.getIdToken(true);start(user).catch(fail)}},3000);
+}
+function profile(user){
+  const role=localStorage.getItem("role")||"child";KID=role==="child";
+  page(`<h2>${jp(role)}の名前を教えて</h2><input id="nm" placeholder="名前"><button class="main" id="ok">次へ</button><button id="sw">${role==="child"?"保護者":"子供"}として登録する</button><button id="out">ログアウト</button>`);
+  on("sw",()=>{localStorage.setItem("role",role==="child"?"parent":"child");profile(user)});
+  on("out",()=>signOut(auth));
+  on("ok",async()=>{
+    const name=$("nm").value.trim();
+    if(!name)return alert("名前を入れてください");
+    await user.getIdToken(true);
+    if(role==="child")return needParent(user,name);
+    await createFamily(db,user,name);await start(user);
+  });
+}
+async function createFamily(d,u,name){
+  const fid=crypto.randomUUID().replaceAll("-","");
+  await setDoc(doc(d,"families",fid),{owner:u.uid,resetDay:1,pin:"",parentOnly:false});
+  await setDoc(doc(d,"users",u.uid),{name,role:"parent",familyId:fid,balance:0,photo:"",presets:defaults,period:period(1)});
+  return fid;
+}
+async function join(user,name,fid){
+  const f=fid&&!fid.includes("/")?await getDoc(doc(db,"families",fid)):null;
+  if(!f?.exists())return alert("家族コードが違います");
+  await setDoc(uref(user.uid),{name,role:"child",familyId:fid,balance:0,photo:"",presets:defaults,period:period(f.data().resetDay)});
+  await start(user);
+}
+function needParent(user,name){
+  KID=true;
+  page(`<h2>保護者を追加してください</h2><p>このスマホを保護者に渡してください。</p><button class="main" id="new">保護者を新規登録</button><button id="in">保護者がログイン</button><button id="code">家族コードを入力する</button><button id="b">戻る</button>`);
+  on("new",()=>parentForm(user,name,true));on("in",()=>parentForm(user,name,false));on("b",()=>profile(user));
+  on("code",async()=>{const fid=ask("家族コード(保護者の画面に表示)");if(fid)await join(user,name,fid)});
+}
+function parentForm(user,name,isNew){
+  KID=false;
+  page(`<h2>保護者の${isNew?"新規登録":"ログイン"}</h2>${inputs}<button class="main" id="go">${isNew?"確認メールを送る":"ログイン"}</button><button id="b">戻る</button>`);
+  on("b",()=>needParent(user,name));
+  on("go",async()=>{
+    const c=await (isNew?signUp:signIn)(auth2,$("em").value,$("pw").value);
+    if(c.user.emailVerified)return parentDone(user,name);
+    await sendEmailVerification(c.user);parentVerify(user,name);
+  });
+}
+function parentVerify(user,name){
+  const p=auth2.currentUser;
+  page(`<h2>保護者のメールを確認してください</h2><p>${esc(p.email)} に届いたリンクを押してから、下のボタンを押してください。</p><button class="main" id="ok">リンクを押した</button><button id="b">戻る</button>`);
+  on("ok",async()=>{await p.reload();if(!p.emailVerified)return alert("まだ確認できていません");await parentDone(user,name)});
+  on("b",async()=>{await signOut(auth2);needParent(user,name)});
+}
+async function parentDone(user,name){
+  const p=auth2.currentUser;await p.getIdToken(true);
+  const s=await getDoc(doc(db2,"users",p.uid));
+  const finish=async fid=>{await signOut(auth2);await join(user,name,fid)};
+  if(s.exists()){
+    if(s.data().role!=="parent"){await signOut(auth2);needParent(user,name);return alert("そのアカウントは子供用です")}
+    return finish(s.data().familyId);
+  }
+  page(`<h2>保護者の名前を教えて</h2><input id="pn" placeholder="名前"><button class="main" id="ok">登録する</button>`);
+  on("ok",async()=>{const n=$("pn").value.trim();if(!n)return alert("名前を入れてください");await finish(await createFamily(db2,p,n))});
+}
+
+let shown=0,raf,wait,last="";
+const INTRO='<div class="intro"><h3>おこずかIN</h3><span class="float" style="left:24px;top:100px">🧹</span><span class="float" style="right:26px;top:92px;animation-delay:-1s">🍚</span><span class="float" style="left:38px;top:180px;animation-delay:-2s">🧽</span><span class="float" style="right:36px;top:178px;animation-delay:-.5s">🎁</span><div class="coin">¥</div><div class="coin" style="animation-delay:.75s">¥</div><div class="jar"></div><div class="steps"><span>お手伝いをする</span><span>＋を押して記録</span><span>貯まって目標達成！</span></div></div>';
+function burst(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  for(let i=0;i<16;i++){const c=document.createElement("div");c.className="coin";c.textContent="¥";c.style.position="fixed";c.style.left="calc(50% - 14px)";c.style.top="230px";document.body.append(c);
+    const a=i/16*6.283,d=90+Math.random()*70;
+    c.animate([{transform:"scale(.3)"},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotateY(540deg)`,opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+140}px)`,opacity:0}],{duration:1100,easing:"ease-out"}).onfinish=()=>c.remove()}
+}
+
+function paint(g){
+  const r=document.getElementById("ring");if(!r)return;
+  ["--p","--q","--r","--t"].forEach((v,i)=>r.style.setProperty(v,Math.max(0,Math.min(shown/g*100-i*100,100))));
+  const m=document.getElementById("money"),w=r.clientWidth*.68;m.innerHTML=Math.round(shown).toLocaleString()+(KID?"<ruby>円<rt>えん</rt></ruby>":"円");
+  m.style.fontSize="40px";const sp=document.createRange();sp.selectNodeContents(m);const n=sp.getBoundingClientRect().width;if(n>w)m.style.fontSize=40*w/n+"px";
+}
+function anim(to,g){
+  cancelAnimationFrame(raf);if(to>shown&&shown>0)burst();const from=shown,t0=performance.now();
+  const step=t=>{const k=Math.max(0,Math.min((t-t0)/900,1));shown=from+(to-from)*(1-(1-k)**3);paint(g);if(k<1)raf=requestAnimationFrame(step)};
+  step(t0);
+}
+function render(){
+  if(!me||!family)return;
+  if(document.activeElement?.matches("input,select")&&document.activeElement.id!=="mon")return;
+  const parent=me.role==="parent";KID=!parent;
+  let h=`<header><button class="icon" id="me" aria-label="アカウント設定" style="background-image:url('${esc(me.photo)}')">${me.photo?"":"👤"}</button><h1>おこずかIN</h1><span style="width:44px"></span></header>`;
+  if(view==="settings")h+=settings(parent);
+  else if(!child){
+    h+=`<h2>子供の一覧</h2>`+(kids.map(k=>`<button data-kid="${k.id}">${esc(k.name)} ${yen(k.balance)}</button>`).join("")||"<p>子供の端末で、下の家族コードを入れて登録してください。</p>")+`<p><small>家族コード: ${me.familyId}</small></p>`;
+  }else{
+    const goal=child.goal||5000,pct=Math.min(child.balance/goal*100,100),over=Math.max(0,Math.min(child.balance/goal*100-100,100)),third=Math.max(0,Math.min(child.balance/goal*100-200,100));
+    h+=(parent?`<button id="back">子供の一覧へ戻る</button>`:"")+`<section class="hero"><div class="ring" id="ring" style="--p:${pct};--q:${over};--r:${third}"><div><div id="money">${yen(child.balance)}</div><small>目標 ${yen(goal)}</small><small>${child.balance>=goal?"目標達成！":"あと "+yen(goal-child.balance)}</small></div></div><button id="goal" class="chip">目標を変える</button></section>`;
+    h+=`<div class="two"><button class="${view==="home"?"main":""}" id="tIn">入金</button><button class="${view==="out"?"main":""}" id="tOut">出金</button></div>`;
+    if(view==="home")h+=`<h2>お手伝いをえらぶ</h2><div class="tiles">`+child.presets.map((p,i)=>`<button class="tile" data-pre="${i}"><i>${esc(p.e||"⭐")}</i>${esc(p.n)}<b>${yen(p.a)}</b><em>＋</em></button>`).join("")+`</div>`+(parent?`<button id="add">お手伝いを追加</button><button id="editp">お手伝いを編集・削除</button><button id="free">金額を入力して入金</button>`:"");
+    if(view==="out")h+=`<h2>出金</h2><button class="main" id="spend">使ったお金を記録する</button>`;
+    if(view!=="his")h+=`<h2>最近の記録</h2><div class="card">`+(logs.slice(0,5).map(l=>`<div class="row"><span>${esc(l.note)}<br><small>${new Date(l.at).toLocaleDateString("ja-JP")}</small></span><b>${l.amount>0?"+":""}${yen(l.amount)}</b></div>`).join("")||"<p>まだありません。</p>")+`</div><button id="goHis">すべての履歴</button>`;
+    if(view==="his"){
+      const ym=t=>{const d=new Date(t);return`${d.getFullYear()}年${d.getMonth()+1}月`};
+      const months=[...new Set(logs.map(l=>ym(l.at)))];
+      if(!months.includes(month))month=months[0]||"";
+      const list=logs.filter(l=>ym(l.at)===month);
+      const sum=f=>list.filter(l=>!l.reset&&f(l.amount)).reduce((a,l)=>a+Math.abs(l.amount),0);
+      h+=`<h2>履歴</h2>`+(month?`<select id="mon">${months.map(m=>`<option ${m===month?"selected":""}>${m}</option>`).join("")}</select><p>入金 ${yen(sum(a=>a>0))} / 出金 ${yen(sum(a=>a<0))}</p>`:"<p>まだ履歴はありません。</p>")+list.map(l=>`<div class="row"><span>${esc(l.note)}<br><small>${new Date(l.at).toLocaleDateString("ja-JP")}</small></span><b>${l.amount>0?"+":""}${yen(l.amount)}</b>${parent?`<button data-del="${l.id}">削除</button>`:""}</div>`).join("");
+    }
+  }
+  const nav=(id,i,t,v)=>`<button id="${id}" data-i="${i}" class="${view===v?"on":""}">${t}</button>`;
+  h+=`<nav class="nav">${nav("navHome","🏠","ホーム","home")}${nav("navHis","📒","履歴","his")}${nav("set","⚙️","設定","settings")}</nav>`;
+  $("app").className=view+child?.id!==last?"enter":"";last=view+child?.id;
+  $("app").innerHTML=h;rubyfy($("app"));bind();bindDesign(render);
+  if(child&&view!=="settings")anim(child.balance,child.goal||5000);
+}
+
+function settings(parent){
+  return`<h2>アカウント</h2><label class="bigava" style="background-image:url('${esc(me.photo)}')"><span>写真を変更</span><input id="photo" type="file" accept="image/*" hidden></label><p class="name">${esc(me.name)}</p><p><small>${esc(auth.currentUser.email)}(${parent?"保護者":"子供"})</small></p><button id="rename">名前を変更</button><button id="pass">パスワードを変更</button>`+
+  (child&&parent?`<h2>${esc(child.name)}の入金項目</h2>`+child.presets.map((p,i)=>`<div class="row"><span>${esc(p.n)} ${yen(p.a)}</span><button data-edit="${i}">編集</button><button data-rm="${i}">削除</button></div>`).join("")+`<button id="add">お手伝いを追加</button>`:"")+
+  (parent&&!child?`<h2>お手伝いの追加・編集</h2>`+(kids.map(k=>`<button data-pk="${k.id}">${esc(k.name)}の項目を編集</button>`).join("")||"<p>子供を登録すると編集できます。</p>"):"")+
+  (parent?`<h2>リセット設定</h2><label>毎月のリセット日(1〜28)<input id="day" type="number" min="1" max="28" value="${family.resetDay}"></label><button id="saveDay">リセット日を保存</button><button id="pin">リセット用パスワードを設定</button><button id="only">保護者だけリセット: ${family.parentOnly?"オン":"オフ"}</button>`:"")+
+  (child&&(parent||!family.parentOnly)?`<button id="reset">${esc(child.name)}の残高を手動リセット</button>`:"")+designHTML()+`<button id="out">ログアウト</button>`;
+}
+
+function ask(label,value=""){return prompt(label,value)?.trim()}
+function askYen(value=""){const s=ask("金額(円)",value);if(!s)return 0;const n=Number(s);if(!Number.isInteger(n)||n<=0){alert("1以上の整数を入れてください");return 0}return n}
+async function preset(i){
+  const list=[...child.presets],old=list[i]||{n:"",a:""};
+  const n=ask("項目の名前",old.n);if(!n)return;
+  const a=askYen(old.a);if(!a)return;
+  const e=ask("絵文字",old.e||"⭐")||"⭐";list[i]={n,a,e};await updateDoc(uref(child.id),{presets:list});
+}
+async function shrink(file){
+  const img=await createImageBitmap(file),c=document.createElement("canvas"),s=Math.min(img.width,img.height);
+  c.width=c.height=96;
+  c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,96,96);
+  return c.toDataURL("image/jpeg",.8);
+}
+function bind(){
+  const each=(a,f)=>document.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=run(()=>f(b.dataset[a])));
+  const go=v=>{view=v;render()};
+  const fam=d=>updateDoc(doc(db,"families",me.familyId),d);
+  on("me",()=>go("settings"));on("set",()=>go("settings"));on("navHome",()=>go("home"));on("navHis",()=>go("his"));
+  on("goal",async()=>{const g=askYen(child.goal||5000);if(g)await updateDoc(uref(child.id),{goal:g})});
+  on("tIn",()=>go("home"));on("tOut",()=>go("out"));on("goHis",()=>go("his"));
+  on("back",()=>{child=null;logSub?.();go("home")});
+  each("kid",id=>{choose(kids.find(k=>k.id===id));go("home")});
+  each("pre",async i=>{const p=child.presets[i];if(confirm(`${p.n} ${yen(p.a)} を入金しますか?`))await move(p.a,p.n)});
+  const manual=async sign=>{const note=ask("内容");if(!note)return;const a=askYen();if(a&&confirm(`${note} ${yen(a)} を登録しますか?`))await move(sign*a,note)};
+  on("free",()=>manual(1));on("spend",()=>manual(-1));
+  each("del",async id=>{if(confirm("この履歴を削除しますか?(残高は変わりません)"))await deleteDoc(doc(lref(child.id),id))});
+  if($("mon"))$("mon").onchange=e=>{month=e.target.value;render()};
+  on("add",()=>preset(child.presets.length));on("editp",()=>go("settings"));
+  each("pk",id=>{choose(kids.find(k=>k.id===id));render()});
+  each("edit",i=>preset(+i));
+  each("rm",async i=>{if(confirm("この項目を削除しますか?"))await updateDoc(uref(child.id),{presets:child.presets.filter((_,j)=>j!=i)})});
+  on("rename",async()=>{const name=ask("新しい名前",me.name);if(name)await updateDoc(uref(me.id),{name})});
+  if($("photo"))$("photo").onchange=async e=>{try{
+    const img=await createImageBitmap(e.target.files[0]),c=document.createElement("canvas"),s=Math.min(img.width,img.height);
+    c.width=c.height=128;
+    c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);
+    e.target.blur();
+    await updateDoc(uref(me.id),{photo:c.toDataURL("image/jpeg",.8)});
+  }catch(x){fail(x)}};
+  on("pass",async()=>{
+    const now=ask("今のパスワード"),next=ask("新しいパスワード(6文字以上)");
+    if(!now||!next)return;
+    await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,now));
+    await updatePassword(auth.currentUser,next);alert("変更しました");
+  });
+  on("saveDay",async()=>{const d=Number($("day").value);if(!Number.isInteger(d)||d<1||d>28)return alert("1〜28で入れてください");await fam({resetDay:d});alert("保存しました")});
+  on("pin",async()=>{const p=ask("新しいリセット用パスワード");if(p){await fam({pin:await hash(p)});alert("設定しました")}});
+  on("only",()=>fam({parentOnly:!family.parentOnly}));
+  on("reset",async()=>{
+    if(!family.pin)return alert("先に保護者がリセット用パスワードを設定してください");
+    const p=ask("リセット用パスワード");if(!p)return;
+    if(await hash(p)!==family.pin)return alert("パスワードが違います");
+    await reset(false);
+  });
+  on("out",()=>signOut(auth));
+}
+onAuthStateChanged(auth,u=>{signing=false;start(u).catch(fail)});
+</script>
+</body>
+</html>
